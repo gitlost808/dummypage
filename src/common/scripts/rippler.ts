@@ -1,4 +1,8 @@
-export function createRippler(event) {
+// The layers behind a page's content. Clicks that land directly on one of these ripple;
+// clicks on content (text, buttons, lists) don't.
+const BACKGROUND_SELECTOR = "html, body, main, .container";
+
+export function createRippler(event: { clientX: number; clientY: number }) {
   const ripple = document.createElement("div");
   ripple.addEventListener("animationend", () => {
     ripple.remove();
@@ -10,7 +14,7 @@ export function createRippler(event) {
   ripple.style.left = `${event.clientX - ripple.clientWidth / 2}px`;
 };
 
-export function rippleCenter(elem) {
+export function rippleCenter(elem: Element) {
   const rect = elem.getBoundingClientRect();
   createRippler({
     clientX: rect.x+rect.width/2,
@@ -19,5 +23,7 @@ export function rippleCenter(elem) {
 }
 
 export function globalRippler() {
-  document.addEventListener("click", createRippler);
+  document.addEventListener("click", (event) => {
+    if ((event.target as Element).matches?.(BACKGROUND_SELECTOR)) createRippler(event);
+  });
 }
