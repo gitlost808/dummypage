@@ -7,6 +7,8 @@ const pollInterval = 30_000;
 const MAX_RETRY_ATTEMPTS = 10;
 // Service accounts connected to Mumble that are not people.
 const EXCLUDED_USER_NAMES = new Set(["WhatsAppBridge", "MumpeerRelay"]);
+// Channels people move to while away: "AFK" on Mumble, "Sleep" on TeamSpeak.
+const AFK_CHANNEL_NAMES = new Set(["AFK", "Sleep"]);
 const USERS_ENDPOINT = "https://mumble.0x29a.me/status/users";
 const TEAMSPEAK_ENDPOINT = "https://mumble.0x29a.me/status/teamspeak";
 const BRIDGE_PARTICIPANTS_ENDPOINT =
@@ -83,11 +85,11 @@ function updatePlayerList(users: User[]) {
     ...users.map((user) => {
       const userElem = document.createElement("li");
       const userIcon = document.createElement("i");
-      // TeamSpeak users get a headset icon and a muted row.
-      userIcon.classList.add(
-        "fa-solid",
-        user.teamspeak ? "fa-headset" : "fa-person",
-      );
+      // TeamSpeak users get a headset icon and a muted row. AFK users of either
+      // server get a moon instead.
+      let icon = user.teamspeak ? "fa-headset" : "fa-person";
+      if (AFK_CHANNEL_NAMES.has(user.channel)) icon = "fa-moon";
+      userIcon.classList.add("fa-solid", icon);
       if (user.teamspeak) userElem.classList.add("teamspeak");
       userElem.textContent = user.name;
       if (user.channel)
