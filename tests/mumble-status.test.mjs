@@ -100,6 +100,29 @@ test("counts Mumble clients and renders names as text with channel hints", async
   assert.equal(app.timers.size, 1);
 });
 
+test("users in an AFK channel get a moon icon", async () => {
+  const app = page(
+    async () =>
+      response([
+        { name: "Alice", channel: "Lobby" },
+        { name: "Bob", channel: "AFK" },
+      ]),
+    async () => bridgeResponse(0),
+    async () => response([{ name: "Carol", channel: "Sleep" }]),
+  );
+  await app.run("updateUserCount()");
+  const users = app.elements.get("#userlist .player-list").children;
+  assert.deepEqual(
+    Array.from(users, (user) => [user.textContent, user.icon.classes[1]]),
+    [
+      ["Alice", "fa-person"],
+      ["Bob", "fa-moon"],
+      ["Carol", "fa-moon"],
+    ],
+  );
+  assert.deepEqual(users[2].classes, ["teamspeak"]);
+});
+
 test("the WhatsApp bridge account is neither listed nor counted", async () => {
   const app = page(async () =>
     response([
@@ -160,7 +183,7 @@ test("TeamSpeak users are listed and counted with a distinct icon and muted row"
     async () => bridgeResponse(1),
     async (url, options) => {
       assert.equal(options.cache, "no-store");
-      return response([{ name: "<Bob>", channel: "Sleep" }]);
+      return response([{ name: "<Bob>", channel: "Lounge" }]);
     },
   );
   await app.run("updateUserCount()");
@@ -170,7 +193,7 @@ test("TeamSpeak users are listed and counted with a distinct icon and muted row"
     Array.from(users, (user) => [user.textContent, user.title]),
     [
       ["Alice", "Lobby"],
-      ["<Bob>", "TeamSpeak · Sleep"],
+      ["<Bob>", "TeamSpeak · Lounge"],
       ["WhatsApp participant", undefined],
     ],
   );
